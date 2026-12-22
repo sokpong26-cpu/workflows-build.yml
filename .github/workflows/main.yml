@@ -1,0 +1,21 @@
+name: TinkOS
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - run: |
+          apt-get update && apt-get install -y live-build
+          mkdir w && cd w
+          lb config --distribution trixie --architectures amd64 --debian-installer live --iso-volume TinkOS-Server --image-name TinkOS-Server
+          mkdir -p config/package-lists
+          echo "openssh-server curl nano ufw nginx samba docker.io docker-cli" > config/package-lists/server.list.chroot
+          lb build
+          mv *.iso "$GITHUB_WORKSPACE/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TinkOS-Server
+          path: '*.iso'
